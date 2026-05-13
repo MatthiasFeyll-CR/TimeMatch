@@ -1,0 +1,146 @@
+[
+    {
+        "label": "argparse",
+        "kind": 6,
+        "isExtraImport": true,
+        "importPath": "argparse",
+        "description": "argparse",
+        "detail": "argparse",
+        "documentation": {}
+    },
+    {
+        "label": "datetime",
+        "kind": 6,
+        "isExtraImport": true,
+        "importPath": "datetime",
+        "description": "datetime",
+        "detail": "datetime",
+        "documentation": {}
+    },
+    {
+        "label": "os",
+        "kind": 6,
+        "isExtraImport": true,
+        "importPath": "os",
+        "description": "os",
+        "detail": "os",
+        "documentation": {}
+    },
+    {
+        "label": "re",
+        "kind": 6,
+        "isExtraImport": true,
+        "importPath": "re",
+        "description": "re",
+        "detail": "re",
+        "documentation": {}
+    },
+    {
+        "label": "sys",
+        "kind": 6,
+        "isExtraImport": true,
+        "importPath": "sys",
+        "description": "sys",
+        "detail": "sys",
+        "documentation": {}
+    },
+    {
+        "label": "openpyxl",
+        "kind": 6,
+        "isExtraImport": true,
+        "importPath": "openpyxl",
+        "description": "openpyxl",
+        "detail": "openpyxl",
+        "documentation": {}
+    },
+    {
+        "label": "parse_args",
+        "kind": 2,
+        "importPath": "validate_trades",
+        "description": "validate_trades",
+        "peekOfCode": "def parse_args():\n    parser = argparse.ArgumentParser(\n        description=\"Validate Geldhandelsliste trades against Bloomberg reference rates.\"\n    )\n    parser.add_argument(\"--geldhandel\", required=True, help=\"Path to Geldhandelsliste Excel file\")\n    parser.add_argument(\"--bloomberg\", required=True, help=\"Path to Bloomberg Geldhandel Excel file\")\n    return parser.parse_args()\ndef load_bloomberg_rates(path):\n    wb = openpyxl.load_workbook(path, data_only=True)\n    if BLOOMBERG_SHEET not in wb.sheetnames:",
+        "detail": "validate_trades",
+        "documentation": {}
+    },
+    {
+        "label": "load_bloomberg_rates",
+        "kind": 2,
+        "importPath": "validate_trades",
+        "description": "validate_trades",
+        "peekOfCode": "def load_bloomberg_rates(path):\n    wb = openpyxl.load_workbook(path, data_only=True)\n    if BLOOMBERG_SHEET not in wb.sheetnames:\n        print(f\"Sheet '{BLOOMBERG_SHEET}' not found in {path}\", file=sys.stderr)\n        sys.exit(2)\n    ws = wb[BLOOMBERG_SHEET]\n    rates = {}\n    for row in range(2, ws.max_row + 1):\n        raw_tenor = ws.cell(row=row, column=1).value\n        if not raw_tenor:",
+        "detail": "validate_trades",
+        "documentation": {}
+    },
+    {
+        "label": "map_days_to_tenor",
+        "kind": 2,
+        "importPath": "validate_trades",
+        "description": "validate_trades",
+        "peekOfCode": "def map_days_to_tenor(days):\n    for threshold, tenor in TENOR_THRESHOLDS:\n        if threshold >= days:\n            return tenor\n    return None\ndef validate_row(row_num, ws, bloomberg_rates, now):\n    errors = []\n    currency = ws.cell(row=row_num, column=4).value\n    if currency is None:\n        return errors",
+        "detail": "validate_trades",
+        "documentation": {}
+    },
+    {
+        "label": "validate_row",
+        "kind": 2,
+        "importPath": "validate_trades",
+        "description": "validate_trades",
+        "peekOfCode": "def validate_row(row_num, ws, bloomberg_rates, now):\n    errors = []\n    currency = ws.cell(row=row_num, column=4).value\n    if currency is None:\n        return errors\n    lfz_beginn = ws.cell(row=row_num, column=9).value\n    lfz_ende = ws.cell(row=row_num, column=10).value\n    lfz_tage = ws.cell(row=row_num, column=11).value\n    prozent = ws.cell(row=row_num, column=12).value\n    uhrz_handel = ws.cell(row=row_num, column=19).value",
+        "detail": "validate_trades",
+        "documentation": {}
+    },
+    {
+        "label": "main",
+        "kind": 2,
+        "importPath": "validate_trades",
+        "description": "validate_trades",
+        "peekOfCode": "def main():\n    args = parse_args()\n    for label, path in [(\"Geldhandelsliste\", args.geldhandel), (\"Bloomberg\", args.bloomberg)]:\n        if not os.path.isfile(path):\n            print(f\"{label} file not found: {path}\", file=sys.stderr)\n            sys.exit(2)\n    try:\n        bloomberg_rates = load_bloomberg_rates(args.bloomberg)\n    except Exception as e:\n        print(f\"Failed to load Bloomberg file: {e}\", file=sys.stderr)",
+        "detail": "validate_trades",
+        "documentation": {}
+    },
+    {
+        "label": "TENOR_THRESHOLDS",
+        "kind": 5,
+        "importPath": "validate_trades",
+        "description": "validate_trades",
+        "peekOfCode": "TENOR_THRESHOLDS = [\n    (1, \"ON\"), (2, \"TN\"), (3, \"SN\"), (7, \"1W\"), (14, \"2W\"), (21, \"3W\"),\n    (30, \"1M\"), (60, \"2M\"), (90, \"3M\"), (120, \"4M\"), (150, \"5M\"), (180, \"6M\"),\n    (210, \"7M\"), (240, \"8M\"), (270, \"9M\"), (300, \"10M\"), (330, \"11M\"), (365, \"1Y\"),\n]\nCURRENCY_GELD_COLUMNS = {\"EUR\": 2, \"USD\": 5, \"GBP\": 8, \"JPY\": 11, \"CHF\": 14}\nGELDHANDEL_SHEET = \"Geldhandelsliste\"\nBLOOMBERG_SHEET = \"Bloomberg Geldhandel\"\nTENOR_REGEX = re.compile(r\"^\\d+\\)\\s*(.+)$\")\ndef parse_args():",
+        "detail": "validate_trades",
+        "documentation": {}
+    },
+    {
+        "label": "CURRENCY_GELD_COLUMNS",
+        "kind": 5,
+        "importPath": "validate_trades",
+        "description": "validate_trades",
+        "peekOfCode": "CURRENCY_GELD_COLUMNS = {\"EUR\": 2, \"USD\": 5, \"GBP\": 8, \"JPY\": 11, \"CHF\": 14}\nGELDHANDEL_SHEET = \"Geldhandelsliste\"\nBLOOMBERG_SHEET = \"Bloomberg Geldhandel\"\nTENOR_REGEX = re.compile(r\"^\\d+\\)\\s*(.+)$\")\ndef parse_args():\n    parser = argparse.ArgumentParser(\n        description=\"Validate Geldhandelsliste trades against Bloomberg reference rates.\"\n    )\n    parser.add_argument(\"--geldhandel\", required=True, help=\"Path to Geldhandelsliste Excel file\")\n    parser.add_argument(\"--bloomberg\", required=True, help=\"Path to Bloomberg Geldhandel Excel file\")",
+        "detail": "validate_trades",
+        "documentation": {}
+    },
+    {
+        "label": "GELDHANDEL_SHEET",
+        "kind": 5,
+        "importPath": "validate_trades",
+        "description": "validate_trades",
+        "peekOfCode": "GELDHANDEL_SHEET = \"Geldhandelsliste\"\nBLOOMBERG_SHEET = \"Bloomberg Geldhandel\"\nTENOR_REGEX = re.compile(r\"^\\d+\\)\\s*(.+)$\")\ndef parse_args():\n    parser = argparse.ArgumentParser(\n        description=\"Validate Geldhandelsliste trades against Bloomberg reference rates.\"\n    )\n    parser.add_argument(\"--geldhandel\", required=True, help=\"Path to Geldhandelsliste Excel file\")\n    parser.add_argument(\"--bloomberg\", required=True, help=\"Path to Bloomberg Geldhandel Excel file\")\n    return parser.parse_args()",
+        "detail": "validate_trades",
+        "documentation": {}
+    },
+    {
+        "label": "BLOOMBERG_SHEET",
+        "kind": 5,
+        "importPath": "validate_trades",
+        "description": "validate_trades",
+        "peekOfCode": "BLOOMBERG_SHEET = \"Bloomberg Geldhandel\"\nTENOR_REGEX = re.compile(r\"^\\d+\\)\\s*(.+)$\")\ndef parse_args():\n    parser = argparse.ArgumentParser(\n        description=\"Validate Geldhandelsliste trades against Bloomberg reference rates.\"\n    )\n    parser.add_argument(\"--geldhandel\", required=True, help=\"Path to Geldhandelsliste Excel file\")\n    parser.add_argument(\"--bloomberg\", required=True, help=\"Path to Bloomberg Geldhandel Excel file\")\n    return parser.parse_args()\ndef load_bloomberg_rates(path):",
+        "detail": "validate_trades",
+        "documentation": {}
+    },
+    {
+        "label": "TENOR_REGEX",
+        "kind": 5,
+        "importPath": "validate_trades",
+        "description": "validate_trades",
+        "peekOfCode": "TENOR_REGEX = re.compile(r\"^\\d+\\)\\s*(.+)$\")\ndef parse_args():\n    parser = argparse.ArgumentParser(\n        description=\"Validate Geldhandelsliste trades against Bloomberg reference rates.\"\n    )\n    parser.add_argument(\"--geldhandel\", required=True, help=\"Path to Geldhandelsliste Excel file\")\n    parser.add_argument(\"--bloomberg\", required=True, help=\"Path to Bloomberg Geldhandel Excel file\")\n    return parser.parse_args()\ndef load_bloomberg_rates(path):\n    wb = openpyxl.load_workbook(path, data_only=True)",
+        "detail": "validate_trades",
+        "documentation": {}
+    }
+]
